@@ -258,18 +258,18 @@ textarea{min-height:78px;resize:vertical;line-height:1.5;}
   <div id="setupSection">
     <div class="setup-card">
       <div class="setup-title">🔑 Въведи API ключ</div>
-      <div class="setup-intro">Само това е нужно. Anthropic дават $5 кредит при регистрация — стотици разговора.</div>
+      <div class="setup-intro">Безплатен личен ключ от Anthropic. Въвежда се веднъж на всеки браузър/устройство.</div>
       <div class="step">
         <div class="step-n">1</div>
-        <div class="step-t">Отвори <b>console.anthropic.com</b> → влез</div>
+        <div class="step-t">Отвори <b>console.anthropic.com</b> → влез в акаунта</div>
       </div>
       <div class="step">
         <div class="step-n">2</div>
-        <div class="step-t"><b>API Keys</b> → <b>Create Key</b> → копирай</div>
+        <div class="step-t"><b>API Keys</b> → <b>Create Key</b> → копирай (започва с <b>sk-ant-</b>)</div>
       </div>
       <div class="step">
         <div class="step-n">3</div>
-        <div class="step-t">Постави ключа тук (започва с <b>sk-ant-</b>):</div>
+        <div class="step-t">Постави го тук:</div>
       </div>
       <div class="url-row">
         <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
@@ -357,27 +357,43 @@ textarea{min-height:78px;resize:vertical;line-height:1.5;}
   <div class="page-row">
     <div><div class="page-title">СЕДМИЦА 📊</div><div class="page-sub" id="weekLabel"></div></div>
   </div>
+
+  <!-- Финансово резюме -->
+  <div class="card" style="border-color:var(--green)33">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:12px;color:var(--green)">💶 ПРИХОД ТАЗИ СЕДМИЦА — ДЕН ПО ДЕН</div>
+    <div id="weekDailyBreakdown"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="font-size:14px;color:var(--dim);font-weight:700">ОБЩО</div>
+      <div class="stat-big" id="wRev" style="color:var(--green);font-size:28px">0 €</div>
+    </div>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:5px">
+        <span>Цел: 500€/седм.</span><span id="wRevPct">0%</span>
+      </div>
+      <div class="pb"><div class="pbf" id="wRevBar" style="background:var(--green);width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Финансов анализ -->
+  <div class="card" style="border-color:var(--purple)33">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:12px;color:var(--purple)">📈 ФИНАНСОВ АНАЛИЗ</div>
+    <div id="finAnalysis"></div>
+  </div>
+
+  <!-- Фокус проекти -->
   <div class="card">
     <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:12px;color:var(--accent)">🎯 ФОКУС НА ПРОЕКТИТЕ</div>
     <div class="banner dim">1 ВОДЕЩ (80%) + 1 ПОДДЪРЖАН (20%). Двата едновременно = нито един напред.</div>
     <div class="field"><label>🥇 Водещ проект (80%):</label><input type="text" id="wLead" placeholder="напр. Транспорт след 17:30" oninput="saveWeek()"></div>
     <div class="field"><label>🔄 Поддържан (20%):</label><input type="text" id="wHold" placeholder="напр. SmartBooks" oninput="saveWeek()"></div>
   </div>
+
+  <!-- Мета въпроси -->
   <div class="card">
     <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--purple)">🧠 МЕТА ВЪПРОСИ (неделя)</div>
     <div class="field"><label>Кое действие тази седмица даде реален резултат?</label><textarea id="wq1" oninput="saveWeek()" placeholder="1-2 неща честно..."></textarea></div>
     <div class="field"><label>Ако имах само 3 часа — на какво щях да ги дам?</label><textarea id="wq2" oninput="saveWeek()" placeholder="80/20..."></textarea></div>
     <div class="field"><label>Какво трябва да СПРА да правя?</label><textarea id="wq3" oninput="saveWeek()" placeholder="Активности без ефект..."></textarea></div>
-  </div>
-  <div class="card">
-    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:10px;color:var(--green)">💶 СЕДМИЧЕН ПРИХОД</div>
-    <div class="stat-big" id="wRev" style="color:var(--green)">0 €</div>
-    <div class="qbtns" style="margin-top:12px">
-      <button class="qbtn" onclick="addWR(100)">+100€</button>
-      <button class="qbtn" onclick="addWR(200)">+200€</button>
-      <button class="qbtn" onclick="addWR(500)">+500€</button>
-      <button class="qbtn" onclick="addWR(1000)">+1000€</button>
-    </div>
   </div>
 </div>
 
@@ -554,6 +570,7 @@ function go(v){
   if(v==='habits')renderHabits();
   if(v==='ai')initAI();
   if(v==='transport')renderTransport();
+  if(v==='week'){renderWeekRevenue();renderFinAnalysis();}
 }
 
 // DAY
@@ -614,7 +631,7 @@ function initAI(){
 function saveProxy(){
   const key=$('apiKeyInput').value.trim();
   if(!key.startsWith('sk-ant-')){
-    alert('Ключът трябва да започва с sk-ant-\nПровери дали си копирал целия ключ.');
+    alert('Ключът трябва да започва с "sk-ant-"\nПровери дали си копирал целия ключ от console.anthropic.com');
     return;
   }
   SR('apikey',key);
@@ -643,8 +660,8 @@ MIT: "${D.mit||'?'}" | Блокер: "${D.blocker||'?'}"
 Приход: ${D.revenue||0}€ | Резултат: ${sc}%
 Вечерен: "${D.eq1||''}"
 Навици: ${hD.length}/${HABITS.length} — ${hD.join(', ')||'нито един'}
-Водещ: ${W.lead||'?'} | Поддържан: ${W.hold||'?'} | Седм. приход: ${W.rev||0}€
-Лийдове: ${leads.filter(l=>l.status!=='ОТКАЗАН').length} активни`;
+Водещ: ${W.lead||'?'} | Поддържан: ${W.hold||'?'} | Седм. приход: ${W.rev||getWeekDays().reduce((s,d)=>{const dd=L(d,null);return s+((dd&&dd.revenue)||0);},0)}€
+Лийдове: ${leads.filter(l=>l.status!=='ОТКАЗАН').length} активни | Транспорт заявки: ${orders.filter(o=>o.status!=='ОТМЕНЕНА').length} | Дължимо: ${orders.filter(o=>o.status!=='ОТМЕНЕНА').reduce((s,o)=>s+Math.max(0,(o.price||0)-(o.paid||0)),0)}€`;
 }
 
 const SYS=`Ти си личен бизнес коуч на Милен Айденов. Говориш САМО на български (кирилица).
@@ -753,18 +770,133 @@ function renderHabits(){
 function togH(id,d){H.done[id+':'+d]=!H.done[id+':'+d];S('habits',H);renderHabits();}
 
 // WEEK
+function getWeekDays(){
+  // Mon-Sun of current week
+  const now=new Date();
+  const day=now.getDay();
+  const mon=new Date(now);
+  mon.setDate(now.getDate()-(day===0?6:day-1));
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    return d.toISOString().split('T')[0];
+  });
+}
+
 function initWeek(){
   $('weekLabel').textContent=new Date().toLocaleDateString('bg-BG',{month:'long',year:'numeric'});
   $('wLead').value=W.lead||'';$('wHold').value=W.hold||'';
   $('wq1').value=W.q1||'';$('wq2').value=W.q2||'';$('wq3').value=W.q3||'';
-  $('wRev').textContent=fmtE(W.rev);
+  renderWeekRevenue();
+  renderFinAnalysis();
 }
+
+function renderWeekRevenue(){
+  const days=getWeekDays();
+  const t=today();
+  const DN_FULL=['Пон','Вт','Ср','Чет','Пет','Съб','Нед'];
+  let total=0;
+  const rows=days.map((d,i)=>{
+    const dayData=L(d,null);
+    const rev=(dayData&&dayData.revenue)||0;
+    total+=rev;
+    const isToday=d===t;
+    const isPast=d<t;
+    const isFuture=d>t;
+    const maxW=200;
+    const barW=rev>0?Math.min(maxW,Math.round(rev/2))+'px':'0px';
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;opacity:${isFuture?0.4:1}">
+      <div style="width:34px;font-size:13px;font-weight:700;color:${isToday?'var(--accent)':'var(--dim)'};flex-shrink:0">${DN_FULL[i]}</div>
+      <div style="flex:1;height:22px;background:var(--border);border-radius:6px;overflow:hidden;position:relative">
+        <div style="height:100%;width:${barW};background:${isToday?'var(--accent)':'var(--green)'};border-radius:6px;transition:width 0.4s;max-width:100%"></div>
+      </div>
+      <div style="width:50px;text-align:right;font-size:14px;font-weight:700;color:${rev>0?(isToday?'var(--accent)':'var(--green)'):'var(--dim)'};font-family:monospace">${rev>0?rev+'€':'—'}</div>
+    </div>`;
+  }).join('');
+  $('weekDailyBreakdown').innerHTML=rows;
+  const goal=500;
+  const pct=Math.min(100,Math.round(total/goal*100));
+  $('wRev').textContent=total+' €';
+  $('wRevPct').textContent=pct+'%';
+  $('wRevBar').style.width=pct+'%';
+  $('wRevBar').style.background=pct>=100?'var(--green)':pct>=60?'var(--accent)':'var(--red)';
+  // sync W.rev
+  W.rev=total;S(wk(),W);
+  return total;
+}
+
+function renderFinAnalysis(){
+  const days=getWeekDays();
+  const t=today();
+  // Last 4 weeks revenues
+  const weekRevs=[];
+  for(let w=0;w<4;w++){
+    let wTotal=0;
+    for(let d=0;d<7;d++){
+      const date=new Date();
+      date.setDate(date.getDate()-w*7-d);
+      const dk=date.toISOString().split('T')[0];
+      const dd=L(dk,null);
+      wTotal+=(dd&&dd.revenue)||0;
+    }
+    weekRevs.unshift(wTotal);
+  }
+  const thisWeek=weekRevs[3];
+  const lastWeek=weekRevs[2];
+  const avg=Math.round(weekRevs.slice(0,3).reduce((a,b)=>a+b,0)/3);
+  const trend=lastWeek>0?Math.round((thisWeek-lastWeek)/lastWeek*100):0;
+  const monthTotal=weekRevs.reduce((a,b)=>a+b,0);
+  const monthTarget=2000;
+  const deficit=Math.max(0,monthTarget-monthTotal);
+
+  // Days elapsed this week
+  const elapsed=days.filter(d=>d<=t).length;
+  const dailyRate=elapsed>0?Math.round(thisWeek/elapsed):0;
+  const projected=dailyRate*7;
+
+  const trendColor=trend>=0?'var(--green)':'var(--red)';
+  const trendIcon=trend>=0?'↑':'↓';
+
+  $('finAnalysis').innerHTML=`
+    <div class="t-summary" style="margin-bottom:12px">
+      <div class="t-stat">
+        <div class="t-stat-val" style="color:${trend>=0?'var(--green)':'var(--red)'}">${trendIcon}${Math.abs(trend)}%</div>
+        <div class="t-stat-lbl">vs МИНАЛАТА СЕД.</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" style="color:var(--blue)">${avg}€</div>
+        <div class="t-stat-lbl">СР. СЕДМ. (3 сед.)</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" style="color:var(--purple)">${projected}€</div>
+        <div class="t-stat-lbl">ПРОГНОЗА СЕДМ.</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" style="color:${monthTotal>=monthTarget?'var(--green)':'var(--red)'}">${monthTotal}€</div>
+        <div class="t-stat-lbl">МЕСЕЦ ОБЩО</div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;color:var(--text2)">
+      <div style="font-weight:700;color:var(--text);margin-bottom:6px">📊 Анализ:</div>
+      ${deficit>0
+        ? `<div>⚠️ До целта от <b style="color:var(--text)">2000€/мес</b> остават <b style="color:var(--red)">${deficit}€</b></div>`
+        : `<div>✅ Месечната цел от <b style="color:var(--green)">2000€</b> е постигната!</div>`}
+      <div>📈 Дневен темп: <b style="color:var(--text)">${dailyRate}€/ден</b> → прогноза <b style="color:${projected>=500?'var(--green)':'var(--accent)'}">${projected}€</b> тази седмица</div>
+      ${trend>0
+        ? `<div>🔥 Растеш с <b style="color:var(--green)">${trend}%</b> спрямо миналата седмица</div>`
+        : trend<0
+          ? `<div>📉 Спад от <b style="color:var(--red)">${Math.abs(trend)}%</b> — нужни са повече обаждания</div>`
+          : `<div>➡️ Същото ниво като миналата седмица</div>`}
+      ${dailyRate<70
+        ? `<div>💡 За да стигнеш 500€/седм. трябват <b style="color:var(--text)">${Math.round(500/7)}€/ден</b> средно</div>`
+        : ''}
+    </div>`;
+}
+
 function saveWeek(){
   W.lead=$('wLead').value;W.hold=$('wHold').value;
   W.q1=$('wq1').value;W.q2=$('wq2').value;W.q3=$('wq3').value;
   S(wk(),W);
 }
-function addWR(a){W.rev=(W.rev||0)+a;S(wk(),W);$('wRev').textContent=fmtE(W.rev);}
 
 // ── TRANSPORT ──
 let orders = L('orders', []);
