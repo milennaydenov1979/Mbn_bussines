@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>VEGAMAG</title>
+<style>
+:root{
+  --bg:#09090f;--surface:#111119;--card:#16161f;--border:#22223a;
+  --accent:#f0a830;--green:#2ecc71;--red:#e74c3c;
+  --blue:#5ba4f5;--purple:#b07ef8;--dim:#5a5a80;
+  --text:#e8e8f4;--text2:#9090b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;font-size:17px;min-height:100vh;padding-bottom:90px;-webkit-font-smoothing:antialiased;}
+.topbar{background:var(--bg);border-bottom:1px solid var(--border);padding:16px 18px 12px;position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;}
+.logo{font-size:21px;font-weight:900;color:var(--accent);letter-spacing:3px;}
+.logo-sub{font-size:10px;color:var(--dim);letter-spacing:2px;margin-top:2px;}
+.score-label{font-size:10px;color:var(--dim);letter-spacing:1px;text-align:right;}
+.score-val{font-size:33px;font-weight:900;font-family:monospace;text-align:right;line-height:1;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0c0c14;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:10px 2px 8px;background:none;border:none;color:var(--dim);font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.nav-btn .icon{font-size:22px;}
+.nav-btn.active{color:var(--accent);}
+.view{display:none;padding:16px;max-width:600px;margin:0 auto;}
+.view.active{display:block;}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;}
+.field{margin-bottom:14px;}
+.field label{font-size:14px;color:var(--text2);display:block;margin-bottom:7px;line-height:1.4;}
+input,textarea,select{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:16px;padding:12px 14px;outline:none;-webkit-appearance:none;appearance:none;}
+input:focus,textarea:focus{border-color:var(--accent);}
+textarea{min-height:78px;resize:vertical;line-height:1.5;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{display:block;width:100%;background:var(--accent);color:#000;border:2px solid var(--accent);border-radius:12px;padding:14px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;text-align:center;}
+.btn:active{opacity:0.75;}
+.btn.purple{background:var(--purple);border-color:var(--purple);color:#000;}
+.btn.sm{width:auto;padding:9px 18px;font-size:14px;margin-top:0;}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.counter{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px 12px;}
+.counter-label{font-size:12px;color:var(--dim);letter-spacing:0.5px;margin-bottom:10px;font-weight:700;}
+.counter-row{display:flex;align-items:center;gap:6px;}
+.cnt-btn{width:38px;height:38px;border-radius:50%;flex-shrink:0;border:1.5px solid var(--border);background:#ffffff11;color:var(--text);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.counter-val{font-size:32px;font-weight:900;font-family:monospace;flex:1;text-align:center;}
+.pb{height:5px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden;}
+.pbf{height:100%;border-radius:3px;transition:width 0.4s;}
+.rev-box{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-top:12px;}
+.rev-lbl{font-size:11px;color:var(--dim);letter-spacing:1px;}
+.rev-val{font-size:36px;font-weight:900;color:var(--green);font-family:monospace;margin:4px 0 12px;}
+.qbtns{display:flex;gap:8px;flex-wrap:wrap;}
+.qbtn{background:#2ecc7122;border:1.5px solid #2ecc7133;color:var(--green);border-radius:8px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.banner{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px;line-height:1.5;}
+.banner.green{background:#2ecc7111;border:1px solid #2ecc7133;color:var(--green);}
+.banner.accent{background:#f0a83011;border:1px solid #f0a83033;color:var(--accent);}
+.banner.dim{background:var(--card);border:1px solid var(--border);color:var(--text2);font-size:13px;}
+.mit-box{background:#f0a83011;border:1.5px solid #f0a83033;border-radius:14px;padding:14px;margin-bottom:14px;}
+.mit-lbl{font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:6px;}
+.mit-txt{font-size:17px;color:var(--text);font-weight:700;line-height:1.4;}
+.habit-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.habit-table{width:100%;border-collapse:collapse;min-width:300px;}
+.habit-table th{font-size:12px;color:var(--dim);padding:6px 3px;text-align:center;}
+.habit-table th.hn{text-align:left;min-width:130px;}
+.habit-table td{padding:8px 3px;border-top:1px solid var(--border);}
+.habit-table td.hn{font-size:15px;padding-right:10px;}
+.hcheck{width:34px;height:34px;border-radius:8px;margin:0 auto;border:2px solid var(--border);background:#ffffff08;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.lead-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border-left:3px solid var(--dim);}
+.lead-name{font-size:18px;font-weight:700;}
+.lead-meta{font-size:14px;color:var(--dim);margin:3px 0 6px;}
+.lead-note{font-size:14px;color:var(--text2);margin-bottom:10px;line-height:1.4;}
+.status-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.sbtn{border-radius:5px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:transparent;}
+.badge{display:inline-block;border-radius:5px;padding:3px 9px;font-size:12px;font-weight:700;}
+.page-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.page-title{font-size:24px;font-weight:900;}
+.page-sub{font-size:14px;color:var(--dim);margin-top:2px;}
+.stat-big{font-size:36px;font-weight:900;font-family:monospace;}
+
+/* ── AI SETUP ── */
+.setup-card{background:var(--card);border:2px solid var(--purple);border-radius:18px;padding:20px;margin-bottom:14px;}
+.setup-title{font-size:20px;font-weight:900;color:var(--purple);margin-bottom:10px;}
+.setup-intro{font-size:15px;color:var(--text2);line-height:1.6;margin-bottom:16px;}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;padding:12px;background:var(--surface);border-radius:12px;}
+.step-n{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-t{font-size:15px;color:var(--text);line-height:1.6;}
+.step-t b{color:var(--accent);}
+.step-t code{background:#22223a;border-radius:5px;padding:2px 8px;font-size:13px;color:var(--blue);font-family:'Courier New',monospace;}
+.url-row{display:flex;gap:8px;margin-top:4px;}
+.url-row input{flex:1;font-size:14px;}
+.url-save{background:var(--purple);border:none;color:#fff;border-radius:10px;padding:14px 18px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.url-ok{background:#2ecc7111;border:1px solid #2ecc7133;color:var(--green);border-radius:10px;padding:12px;font-size:15px;font-weight:700;display:none;margin-top:10px;text-align:center;}
+
+/* ── CHAT ── */
+.ai-bar{background:var(--card);border:1.5px solid var(--purple);border-radius:14px;padding:13px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.ai-bar-t{font-size:16px;font-weight:900;color:var(--purple);}
+.ai-bar-s{font-size:13px;color:var(--text2);margin-top:2px;}
+.change-btn{background:none;border:1.5px solid var(--border);color:var(--dim);border-radius:8px;padding:8px 14px;font-family:inherit;font-size:13px;cursor:pointer;}
+.chat-area{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:14px;min-height:200px;margin-bottom:12px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.msg{margin-bottom:14px;animation:fi 0.2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg-user{text-align:right;}
+.bubble{display:inline-block;max-width:90%;border-radius:14px;padding:12px 15px;font-size:15px;line-height:1.6;text-align:left;}
+.msg-user .bubble{background:var(--accent);color:#000;font-weight:600;}
+.msg-ai .bubble{background:#1e1e30;color:var(--text);border:1px solid var(--border);}
+.msg-ai .bubble b{color:var(--accent);}
+.msg-lbl{font-size:11px;color:var(--dim);margin-bottom:4px;letter-spacing:0.5px;}
+.typing{display:flex;gap:5px;padding:4px 0;}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--purple);animation:bl 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.chat-row{display:flex;gap:8px;}
+.chat-row textarea{flex:1;min-height:52px;font-size:16px;padding:12px;}
+.send-btn{width:52px;height:52px;border-radius:12px;flex-shrink:0;background:var(--purple);border:none;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;align-self:flex-end;}
+.send-btn:disabled{opacity:0.3;}
+.qps{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.qp{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;font-family:inherit;font-size:15px;color:var(--text);cursor:pointer;text-align:left;line-height:1.4;}
+.qp:active{border-color:var(--purple);}
+
+/* ── ТРАНСПОРТ ── */
+.t-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.t-stat{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.t-stat-val{font-size:26px;font-weight:900;font-family:monospace;margin-bottom:4px;}
+.t-stat-lbl{font-size:11px;color:var(--dim);letter-spacing:0.5px;font-weight:700;}
+.t-stat.full{grid-column:1/-1;}
+
+.order-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border-left:4px solid var(--dim);}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.order-client{font-size:18px;font-weight:700;}
+.order-route{font-size:14px;color:var(--text2);margin:2px 0 6px;line-height:1.4;}
+.order-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim);}
+.order-price{font-size:20px;font-weight:900;font-family:monospace;color:var(--green);}
+.order-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.oa-btn{border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:transparent;border:1.5px solid var(--border);color:var(--dim);}
+
+.client-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;}
+.client-name{font-size:17px;font-weight:700;margin-bottom:8px;}
+.client-amounts{display:flex;gap:12px;align-items:center;margin-bottom:8px;}
+.amt-owed{font-size:20px;font-weight:900;color:var(--red);font-family:monospace;}
+.amt-paid{font-size:20px;font-weight:900;color:var(--green);font-family:monospace;}
+.amt-lbl{font-size:11px;color:var(--dim);letter-spacing:0.5px;}
+.pay-row{display:flex;gap:8px;margin-top:8px;}
+.pay-row input{flex:1;padding:10px 12px;font-size:15px;}
+.pay-btn{background:var(--green);border:none;color:#000;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+
+.exp-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px;}
+.exp-row:last-child{border-bottom:none;}
+.exp-type{color:var(--text2);}
+.exp-amount{font-weight:700;color:var(--red);font-family:monospace;}
+
+.tab-pills{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.tab-pill{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:700;color:var(--dim);cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.tab-pill.active{background:var(--accent);border-color:var(--accent);color:#000;}
+.t-section{display:none;}
+.t-section.active{display:block;}
+
+.progress-ring{position:relative;display:inline-flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div><div class="logo">VEGAMAG</div><div class="logo-sub">COMMAND CENTER</div></div>
+  <div><div class="score-label">РЕЗУЛТАТ ДНЕС</div><div class="score-val" id="topScore" style="color:var(--accent)">0%</div></div>
+</div>
+
+<!-- ДНЕС -->
+<div id="view-day" class="view active">
+  <div class="page-row">
+    <div><div class="page-title">ДНЕС ⚡</div><div class="page-sub" id="todayDate"></div></div>
+  </div>
+  <div class="mit-box" id="mitDisplay" style="display:none">
+    <div class="mit-lbl">🎯 ДНЕШНИЯТ MIT:</div>
+    <div class="mit-txt" id="mitText"></div>
+  </div>
+  <div class="card" id="morningCard">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--accent)">🌅 СУТРЕШЕН ПРОТОКОЛ</div>
+    <div id="mDoneBanner" class="banner green" style="display:none">✓ Сутринта е настроена — действай!</div>
+    <div class="field"><label>🎯 MIT — Едното нещо, което ако направя всичко друго е второстепенно:</label><input type="text" id="mit" placeholder="Конкретно и измеримо..." oninput="saveDay()"></div>
+    <div class="field"><label>⚡ Блокер — Кое може да ме спре и как ще го преодолея:</label><input type="text" id="blocker" placeholder="Честно..." oninput="saveDay()"></div>
+    <div class="field"><label>🚫 НЕ — От какво ще кажа НЕ днес:</label><input type="text" id="noToday" placeholder="Кое ще игнорирам..." oninput="saveDay()"></div>
+    <button class="btn" id="mDoneBtn" onclick="markMorningDone()">✓ Сутринта е настроена</button>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:10px;color:var(--blue)">📊 ДНЕВНИ ДЕЙСТВИЯ</div>
+    <div style="font-size:14px;color:var(--dim);margin-bottom:14px">ЦЕЛ: 5 обаждания · 5 поста · 2 оферти · 1 сделка</div>
+    <div class="counters">
+      <div class="counter">
+        <div class="counter-label" style="color:var(--blue)">📞 ОБАЖДАНИЯ</div>
+        <div class="counter-row">
+          <button class="cnt-btn" onclick="adj('calls',-1)">−</button>
+          <div class="counter-val" id="calls-val" style="color:var(--blue)">0</div>
+          <button class="cnt-btn" style="border-color:var(--blue);background:#5ba4f522;color:var(--blue)" onclick="adj('calls',1)">+</button>
+        </div>
+        <div class="pb"><div class="pbf" id="calls-bar" style="background:var(--blue);width:0%"></div></div>
+      </div>
+      <div class="counter">
+        <div class="counter-label" style="color:var(--accent)">📝 ПУБЛИКАЦИИ</div>
+        <div class="counter-row">
+          <button class="cnt-btn" onclick="adj('posts',-1)">−</button>
+          <div class="counter-val" id="posts-val" style="color:var(--accent)">0</div>
+          <button class="cnt-btn" style="border-color:var(--accent);background:#f0a83022;color:var(--accent)" onclick="adj('posts',1)">+</button>
+        </div>
+        <div class="pb"><div class="pbf" id="posts-bar" style="background:var(--accent);width:0%"></div></div>
+      </div>
+      <div class="counter">
+        <div class="counter-label" style="color:var(--purple)">💬 ОФЕРТИ</div>
+        <div class="counter-row">
+          <button class="cnt-btn" onclick="adj('offers',-1)">−</button>
+          <div class="counter-val" id="offers-val" style="color:var(--purple)">0</div>
+          <button class="cnt-btn" style="border-color:var(--purple);background:#b07ef822;color:var(--purple)" onclick="adj('offers',1)">+</button>
+        </div>
+        <div class="pb"><div class="pbf" id="offers-bar" style="background:var(--purple);width:0%"></div></div>
+      </div>
+      <div class="counter">
+        <div class="counter-label" style="color:var(--green)">✅ СДЕЛКИ</div>
+        <div class="counter-row">
+          <button class="cnt-btn" onclick="adj('deals',-1)">−</button>
+          <div class="counter-val" id="deals-val" style="color:var(--green)">0</div>
+          <button class="cnt-btn" style="border-color:var(--green);background:#2ecc7122;color:var(--green)" onclick="adj('deals',1)">+</button>
+        </div>
+        <div class="pb"><div class="pbf" id="deals-bar" style="background:var(--green);width:0%"></div></div>
+      </div>
+    </div>
+    <div class="rev-box">
+      <div class="rev-lbl">💶 ПРИХОД ДНЕС</div>
+      <div class="rev-val" id="rev-val">0 €</div>
+      <div class="qbtns">
+        <button class="qbtn" onclick="addRev(50)">+50€</button>
+        <button class="qbtn" onclick="addRev(80)">+80€</button>
+        <button class="qbtn" onclick="addRev(120)">+120€</button>
+        <button class="qbtn" onclick="addRev(200)">+200€</button>
+        <button class="qbtn" onclick="addRevCustom()">+друго</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="eveningCard">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--purple)">🌙 ВЕЧЕРЕН ПРЕГЛЕД</div>
+    <div id="eDoneBanner" class="banner green" style="display:none">✓ Денят е затворен — утре отново!</div>
+    <div class="field"><label>Направих ли MIT-а? Ако не — защо точно?</label><textarea id="eq1" placeholder="Честен отговор..." oninput="saveDay()"></textarea></div>
+    <div class="field"><label>Кое действие доближи мен и семейството ми до стабилност?</label><textarea id="eq2" placeholder="Конкретно..." oninput="saveDay()"></textarea></div>
+    <div class="field"><label>Едно нещо което утре ще направя различно:</label><textarea id="eq3" placeholder="Само 1 нещо..." oninput="saveDay()"></textarea></div>
+    <button class="btn purple" id="eDoneBtn" onclick="markEveningDone()">✓ Денят е затворен</button>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:10px;color:var(--dim)">📌 БЪРЗА БЕЛЕЖКА</div>
+    <textarea id="dayNote" placeholder="Нещо важно да не забравиш..." oninput="saveDay()"></textarea>
+  </div>
+</div>
+
+<!-- AI КОУЧ -->
+<div id="view-ai" class="view">
+  <div class="page-row">
+    <div><div class="page-title">AI КОУЧ 🤖</div><div class="page-sub" id="aiSub">...</div></div>
+  </div>
+
+  <!-- SETUP -->
+  <div id="setupSection">
+    <div class="setup-card">
+      <div class="setup-title">🔑 Въведи API ключ</div>
+      <div class="setup-intro">Само това е нужно. Anthropic дават $5 кредит при регистрация — стотици разговора.</div>
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-t">Отвори <b>console.anthropic.com</b> → влез</div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-t"><b>API Keys</b> → <b>Create Key</b> → копирай</div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-t">Постави ключа тук (започва с <b>sk-ant-</b>):</div>
+      </div>
+      <div class="url-row">
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+        <button class="url-save" onclick="saveProxy()">💾 Запази</button>
+      </div>
+      <div class="url-ok" id="urlOk">✅ Готово! AI Коучът е активен.</div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chatSection" style="display:none">
+    <div class="ai-bar">
+      <div>
+        <div class="ai-bar-t">🤖 AI Коуч — активен</div>
+        <div class="ai-bar-s">Знае за Vegamag, навиците и целите ти</div>
+      </div>
+      <button class="change-btn" onclick="resetProxy()">⚙️ Промени</button>
+    </div>
+
+    <div class="qps" id="qps">
+      <button class="qp" onclick="ask('Анализирай моя ден днес — какво направих добре и какво трябва да подобря утре?')">📊 Анализ на днешния ден</button>
+      <button class="qp" onclick="ask('Кои са 3-те най-важни действия тази седмица за повече приход от транспорт след 17:30?')">💶 Как да увелича прихода?</button>
+      <button class="qp" onclick="ask('Оцени моите навици тази седмица и кажи честно кое ме спира от финансова независимост.')">🔥 Кой навик ме спира?</button>
+      <button class="qp" onclick="ask('Дай ми конкретен 30-дневен план за 3000€ допълнително от транспортния бизнес след 17:30.')">🚀 30-дневен план за 3000€</button>
+      <button class="qp" onclick="ask('Как да балансирам SmartBooks.bg и транспортния бизнес? Кой е водещ приоритет СЕГА?')">⚖️ SmartBooks vs Транспорт?</button>
+      <button class="qp" onclick="ask('Какви конкретни текстове да публикувам в FB групи тази седмица за намиране на клиенти за транспорт?')">📱 Текстове за FB публикации</button>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div style="color:var(--dim);font-size:15px;text-align:center;padding:30px 10px">Избери въпрос горе или напиши свой ↓</div>
+    </div>
+
+    <div class="chat-row">
+      <textarea id="chatInput" placeholder="Питай за бизнес, навици, пари..." onkeydown="onKey(event)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ЛИЙДОВЕ -->
+<div id="view-leads" class="view">
+  <div class="page-row">
+    <div><div class="page-title">ЛИЙДОВЕ 👥</div><div class="page-sub" id="leadsCount">0 активни</div></div>
+    <button class="btn sm" onclick="toggleLF()">+ НОВ</button>
+  </div>
+  <div class="card" id="leadForm" style="display:none">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--accent)">НОВ ЛИЙД</div>
+    <div class="grid2">
+      <div class="field"><label>Име</label><input type="text" id="lName" placeholder="Иван"></div>
+      <div class="field"><label>Телефон</label><input type="tel" id="lPhone" placeholder="0888..."></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Източник</label>
+        <select id="lSrc"><option>FB</option><option>OLX</option><option>Препоръка</option><option>Директно</option><option>Друго</option></select>
+      </div>
+      <div class="field"><label>Статус</label>
+        <select id="lSt"><option>НОВ</option><option>КОНТАКТУВАН</option><option>ОФЕРТА</option><option>ПОТВЪРДЕН</option><option>ПЛАТЕН</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Бележка</label><textarea id="lNote" placeholder="Какво иска, цена, кога..."></textarea></div>
+    <button class="btn" onclick="addLead()">Добави</button>
+  </div>
+  <div id="leadsList"></div>
+</div>
+
+<!-- НАВИЦИ -->
+<div id="view-habits" class="view">
+  <div class="page-row">
+    <div><div class="page-title">НАВИЦИ 🔥</div><div class="page-sub">Последните 7 дни</div></div>
+  </div>
+  <div class="card">
+    <div id="hScore" class="banner accent" style="font-size:16px;font-weight:700;margin-bottom:14px">Днес: 0/6</div>
+    <div class="habit-scroll">
+      <table class="habit-table"><thead id="hHead"></thead><tbody id="hBody"></tbody></table>
+    </div>
+  </div>
+  <div class="card" style="font-size:15px;color:var(--text2);line-height:1.7">
+    <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px">Защо навиците са всичко:</div>
+    Не дисциплина, не мотивация — система. Всяко ✓ доказва, че ти си човекът, който прави тези неща. 1 стъпка/ден = 365 стъпки/година.
+  </div>
+</div>
+
+<!-- СЕДМИЦА -->
+<div id="view-week" class="view">
+  <div class="page-row">
+    <div><div class="page-title">СЕДМИЦА 📊</div><div class="page-sub" id="weekLabel"></div></div>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:12px;color:var(--accent)">🎯 ФОКУС НА ПРОЕКТИТЕ</div>
+    <div class="banner dim">1 ВОДЕЩ (80%) + 1 ПОДДЪРЖАН (20%). Двата едновременно = нито един напред.</div>
+    <div class="field"><label>🥇 Водещ проект (80%):</label><input type="text" id="wLead" placeholder="напр. Транспорт след 17:30" oninput="saveWeek()"></div>
+    <div class="field"><label>🔄 Поддържан (20%):</label><input type="text" id="wHold" placeholder="напр. SmartBooks" oninput="saveWeek()"></div>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--purple)">🧠 МЕТА ВЪПРОСИ (неделя)</div>
+    <div class="field"><label>Кое действие тази седмица даде реален резултат?</label><textarea id="wq1" oninput="saveWeek()" placeholder="1-2 неща честно..."></textarea></div>
+    <div class="field"><label>Ако имах само 3 часа — на какво щях да ги дам?</label><textarea id="wq2" oninput="saveWeek()" placeholder="80/20..."></textarea></div>
+    <div class="field"><label>Какво трябва да СПРА да правя?</label><textarea id="wq3" oninput="saveWeek()" placeholder="Активности без ефект..."></textarea></div>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:10px;color:var(--green)">💶 СЕДМИЧЕН ПРИХОД</div>
+    <div class="stat-big" id="wRev" style="color:var(--green)">0 €</div>
+    <div class="qbtns" style="margin-top:12px">
+      <button class="qbtn" onclick="addWR(100)">+100€</button>
+      <button class="qbtn" onclick="addWR(200)">+200€</button>
+      <button class="qbtn" onclick="addWR(500)">+500€</button>
+      <button class="qbtn" onclick="addWR(1000)">+1000€</button>
+    </div>
+  </div>
+</div>
+
+<!-- ТРАНСПОРТ -->
+<div id="view-transport" class="view">
+  <div class="page-row">
+    <div><div class="page-title">ТРАНСПОРТ 🚐</div><div class="page-sub" id="tSub">Управление на заявки</div></div>
+    <button class="btn sm" onclick="showOrderForm()">+ ЗАЯВКА</button>
+  </div>
+
+  <!-- Форма нова заявка -->
+  <div class="card" id="orderForm" style="display:none">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--accent)">НОВА ЗАЯВКА</div>
+    <div class="grid2">
+      <div class="field"><label>Клиент</label><input type="text" id="oClient" placeholder="Иван Петров"></div>
+      <div class="field"><label>Телефон</label><input type="tel" id="oPhone" placeholder="0888..."></div>
+    </div>
+    <div class="field"><label>Маршрут (откъде → накъде)</label><input type="text" id="oRoute" placeholder="София → Пловдив"></div>
+    <div class="grid2">
+      <div class="field"><label>Дата</label><input type="date" id="oDate"></div>
+      <div class="field"><label>Час</label><input type="time" id="oTime" value="17:30"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Цена (€)</label><input type="number" id="oPrice" placeholder="80"></div>
+      <div class="field"><label>Вид плащане</label>
+        <select id="oPay"><option>В брой</option><option>Банков превод</option><option>На ръка</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Бележка</label><textarea id="oNote" placeholder="Товар, особености..." style="min-height:60px"></textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="margin-top:0" onclick="addOrder()">Добави заявка</button>
+      <button class="btn" style="margin-top:0;background:transparent;color:var(--dim);border-color:var(--border)" onclick="$('orderForm').style.display='none'">Отказ</button>
+    </div>
+  </div>
+
+  <!-- Таб навигация -->
+  <div class="tab-pills">
+    <button class="tab-pill active" id="tp-dash" onclick="tTab('dash')">📊 Табло</button>
+    <button class="tab-pill" id="tp-orders" onclick="tTab('orders')">📋 Заявки</button>
+    <button class="tab-pill" id="tp-payments" onclick="tTab('payments')">💶 Плащания</button>
+    <button class="tab-pill" id="tp-expenses" onclick="tTab('expenses')">⛽ Разходи</button>
+  </div>
+
+  <!-- ТАБЛО -->
+  <div class="t-section active" id="ts-dash">
+    <div class="t-summary">
+      <div class="t-stat">
+        <div class="t-stat-val" id="ts-active" style="color:var(--accent)">0</div>
+        <div class="t-stat-lbl">АКТИВНИ ЗАЯВКИ</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" id="ts-today" style="color:var(--blue)">0</div>
+        <div class="t-stat-lbl">ДНЕС</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" id="ts-owed" style="color:var(--red)">0€</div>
+        <div class="t-stat-lbl">ДЪЛЖИМО</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" id="ts-collected" style="color:var(--green)">0€</div>
+        <div class="t-stat-lbl">СЪБРАНО</div>
+      </div>
+      <div class="t-stat full">
+        <div class="t-stat-val" id="ts-month" style="color:var(--purple)">0€</div>
+        <div class="t-stat-lbl">ПРИХОД ТОЗИ МЕСЕЦ</div>
+      </div>
+    </div>
+
+    <!-- Предстоящи заявки -->
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--accent);margin-bottom:10px">📅 ПРЕДСТОЯЩИ</div>
+    <div id="upcomingOrders"></div>
+
+    <!-- Дължими плащания -->
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--red);margin:14px 0 10px">⚠️ ДЪЛЖИМО ОТ КЛИЕНТИ</div>
+    <div id="owedList"></div>
+  </div>
+
+  <!-- ЗАЯВКИ -->
+  <div class="t-section" id="ts-orders">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="tab-pill active" id="of-all" onclick="filterOrders('all')">Всички</button>
+      <button class="tab-pill" id="of-plan" onclick="filterOrders('ПЛАНИРАНА')">Планирани</button>
+      <button class="tab-pill" id="of-active" onclick="filterOrders('В ИЗПЪЛНЕНИЕ')">Активни</button>
+      <button class="tab-pill" id="of-done" onclick="filterOrders('ЗАВЪРШЕНА')">Завършени</button>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- ПЛАЩАНИЯ -->
+  <div class="t-section" id="ts-payments">
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--text2);margin-bottom:12px">СТАТУС ПО КЛИЕНТ</div>
+    <div id="clientsPayments"></div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--text2);margin:14px 0 10px">ИСТОРИЯ НА ПЛАЩАНИЯТА</div>
+    <div id="payHistory"></div>
+  </div>
+
+  <!-- РАЗХОДИ -->
+  <div class="t-section" id="ts-expenses">
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:14px;color:var(--red)">ДОБАВИ РАЗХОД</div>
+      <div class="grid2">
+        <div class="field"><label>Вид</label>
+          <select id="expType"><option>⛽ Гориво</option><option>🛣️ Такси/винетки</option><option>🔧 Ремонт</option><option>🅿️ Паркинг</option><option>🍔 Храна</option><option>📱 Телефон</option><option>Друго</option></select>
+        </div>
+        <div class="field"><label>Сума (€)</label><input type="number" id="expAmt" placeholder="30"></div>
+      </div>
+      <div class="field"><label>Бележка</label><input type="text" id="expNote" placeholder="напр. Shell Люлин"></div>
+      <button class="btn" style="background:var(--red);border-color:var(--red)" onclick="addExpense()">Добави разход</button>
+    </div>
+
+    <div class="t-summary" style="margin-top:4px">
+      <div class="t-stat">
+        <div class="t-stat-val" id="exp-month" style="color:var(--red)">0€</div>
+        <div class="t-stat-lbl">РАЗХОДИ МЕСЕЦ</div>
+      </div>
+      <div class="t-stat">
+        <div class="t-stat-val" id="exp-profit" style="color:var(--green)">0€</div>
+        <div class="t-stat-lbl">НЕТНА ПЕЧАЛБА</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:4px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:12px;color:var(--text2)">ПОСЛЕДНИ РАЗХОДИ</div>
+      <div id="expensesList"><div style="color:var(--dim);font-size:14px;text-align:center;padding:20px">Няма разходи</div></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-day" onclick="go('day')"><span class="icon">⚡</span>ДНЕС</button>
+  <button class="nav-btn" id="nav-ai" onclick="go('ai')"><span class="icon">🤖</span>AI КОУЧ</button>
+  <button class="nav-btn" id="nav-transport" onclick="go('transport')"><span class="icon">🚐</span>ТРАНСПОРТ</button>
+  <button class="nav-btn" id="nav-leads" onclick="go('leads')"><span class="icon">👥</span>ЛИЙДОВЕ</button>
+  <button class="nav-btn" id="nav-week" onclick="go('week')"><span class="icon">📊</span>СЕДМИЦА</button>
+</nav>
+
+<script>
+const S=(k,v)=>{try{localStorage.setItem('vg_'+k,JSON.stringify(v))}catch{}};
+const L=(k,d)=>{try{const v=localStorage.getItem('vg_'+k);return v?JSON.parse(v):d}catch{return d}};
+const SR=(k,v)=>{try{localStorage.setItem('vg_'+k,v)}catch{}};
+const LR=(k)=>{try{return localStorage.getItem('vg_'+k)||''}catch{return ''}};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const today=()=>new Date().toISOString().split('T')[0];
+const wk=()=>'w'+today().slice(0,7);
+const last7=()=>Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d.toISOString().split('T')[0]});
+const DN=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+const fmtE=n=>(n||0)+' €';
+
+const DK=today();
+let D=L(DK,{mit:'',blocker:'',noToday:'',calls:0,posts:0,offers:0,deals:0,revenue:0,eq1:'',eq2:'',eq3:'',note:'',mDone:false,eDone:false});
+let leads=L('leads',[]);
+let W=L(wk(),{lead:'',hold:'',q1:'',q2:'',q3:'',rev:0});
+let H=L('habits',{done:{}});
+let hist=[];
+
+const HABITS=[
+  {id:'morning',label:'🌅 Сутрешен протокол'},
+  {id:'mit90',label:'🎯 MIT работа 90+ мин'},
+  {id:'calls5',label:'📞 5+ обаждания'},
+  {id:'posts5',label:'📝 5+ публикации'},
+  {id:'noscrol',label:'🚫 Без безсмислен скрол'},
+  {id:'evening',label:'🌙 Вечерен преглед'},
+];
+const SC={НОВ:'#5ba4f5',КОНТАКТУВАН:'#f0a830',ОФЕРТА:'#b07ef8',ПОТВЪРДЕН:'#2ecc71',ПЛАТЕН:'#2ecc71',ОТКАЗАН:'#e74c3c'};
+const STATS=['НОВ','КОНТАКТУВАН','ОФЕРТА','ПОТВЪРДЕН','ПЛАТЕН','ОТКАЗАН'];
+
+function go(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  $('view-'+v).classList.add('active');
+  $('nav-'+v).classList.add('active');
+  if(v==='leads')renderLeads();
+  if(v==='habits')renderHabits();
+  if(v==='ai')initAI();
+  if(v==='transport')renderTransport();
+}
+
+// DAY
+function initDay(){
+  $('todayDate').textContent=new Date().toLocaleDateString('bg-BG',{weekday:'long',day:'numeric',month:'long'});
+  ['mit','blocker','noToday','eq1','eq2','eq3','dayNote'].forEach(id=>{
+    const el=$(id);if(el)el.value=D[id==='dayNote'?'note':id]||'';
+  });
+  ['calls','posts','offers','deals'].forEach(f=>rC(f));
+  rR();
+  if(D.mDone)applyMD();
+  if(D.eDone)applyED();
+  rMIT();rScore();
+}
+function saveDay(){
+  ['mit','blocker','noToday','eq1','eq2','eq3','dayNote'].forEach(id=>{
+    const el=$(id);if(el)D[id==='dayNote'?'note':id]=el.value;
+  });
+  S(DK,D);rMIT();
+}
+function rMIT(){
+  const b=$('mitDisplay');
+  if(D.mit&&D.mDone){b.style.display='block';$('mitText').textContent=D.mit;}
+  else b.style.display='none';
+}
+function adj(f,d){D[f]=Math.max(0,(D[f]||0)+d);S(DK,D);rC(f);rScore();}
+function rC(f){
+  const g={calls:5,posts:5,offers:2,deals:1},val=D[f]||0,pct=Math.min(100,Math.round(val/(g[f]||1)*100));
+  $(f+'-val').textContent=val;$(f+'-bar').style.width=pct+'%';
+}
+function addRev(a){D.revenue=(D.revenue||0)+a;S(DK,D);rR();rScore();}
+function addRevCustom(){const a=prompt('Сума в €:');if(a&&!isNaN(a))addRev(Number(a));}
+function rR(){$('rev-val').textContent=fmtE(D.revenue);}
+function rScore(){
+  const c=Math.min(1,(D.calls||0)/5),p=Math.min(1,(D.posts||0)/5),o=Math.min(1,(D.offers||0)/2),dl=D.deals>0?1:0;
+  const s=Math.round((c+p+o+dl)/4*100);
+  const el=$('topScore');el.textContent=s+'%';
+  el.style.color=s>=75?'#2ecc71':s>=40?'#f0a830':'#e74c3c';
+}
+function markMorningDone(){D.mDone=true;S(DK,D);applyMD();rMIT();}
+function applyMD(){$('mDoneBanner').style.display='block';$('mDoneBtn').style.display='none';$('morningCard').style.borderColor='#2ecc7144';}
+function markEveningDone(){D.eDone=true;saveDay();applyED();}
+function applyED(){$('eDoneBanner').style.display='block';$('eDoneBtn').style.display='none';$('eveningCard').style.borderColor='#2ecc7144';}
+
+// AI
+function initAI(){
+  const key=LR('apikey');
+  if(!key){
+    $('setupSection').style.display='block';
+    $('chatSection').style.display='none';
+    $('aiSub').textContent='Нужен е API ключ';
+  }else{
+    $('setupSection').style.display='none';
+    $('chatSection').style.display='block';
+    $('aiSub').textContent='Активен ✓';
+  }
+}
+function saveProxy(){
+  const key=$('apiKeyInput').value.trim();
+  if(!key.startsWith('sk-ant-')){
+    alert('Ключът трябва да започва с sk-ant-\nПровери дали си копирал целия ключ.');
+    return;
+  }
+  SR('apikey',key);
+  $('urlOk').style.display='block';
+  setTimeout(()=>initAI(),1000);
+}
+function resetProxy(){
+  SR('apikey','');hist=[];
+  $('chatArea').innerHTML='<div style="color:var(--dim);font-size:15px;text-align:center;padding:30px 10px">Избери въпрос горе или напиши свой ↓</div>';
+  $('qps').style.display='flex';
+  initAI();
+}
+
+function buildCtx(){
+  const t=today();
+  const hD=HABITS.filter(h=>H.done[h.id+':'+t]).map(h=>h.label);
+  const sc=Math.round((Math.min(1,(D.calls||0)/5)+Math.min(1,(D.posts||0)/5)+Math.min(1,(D.offers||0)/2)+(D.deals>0?1:0))/4*100);
+  return `КОНТЕКСТ — МИЛЕН / VEGAMAG ЕООД:
+Бизнес: транспортни услуги с бус след 17:30 и уикенд | SmartBooks.bg (AI счетоводство)
+Финанси: ~10 000€ задължения | Нужда: +2000-4000€/мес БЪРЗО
+Семейство: съпруга + 3 деца | Заплата: ~1000€/мес
+
+ДНЕС (${t}):
+MIT: "${D.mit||'?'}" | Блокер: "${D.blocker||'?'}"
+Обаждания: ${D.calls||0}/5 | Публикации: ${D.posts||0}/5 | Оферти: ${D.offers||0}/2 | Сделки: ${D.deals||0}
+Приход: ${D.revenue||0}€ | Резултат: ${sc}%
+Вечерен: "${D.eq1||''}"
+Навици: ${hD.length}/${HABITS.length} — ${hD.join(', ')||'нито един'}
+Водещ: ${W.lead||'?'} | Поддържан: ${W.hold||'?'} | Седм. приход: ${W.rev||0}€
+Лийдове: ${leads.filter(l=>l.status!=='ОТКАЗАН').length} активни`;
+}
+
+const SYS=`Ти си личен бизнес коуч на Милен Айденов. Говориш САМО на български (кирилица).
+Директен, конкретен, без клишета. Даваш конкретни следващи действия с времена.
+Кратки параграфи за мобилен. Фокус: cashflow СЕГА.
+Завършваш ВИНАГИ с 1-3 конкретни следващи стъпки. НИКОГА не казваш "Разбира се!" или "Чудесен въпрос!".`;
+
+async function ask(q){$('qps').style.display='none';await sendAI(q);}
+async function sendMsg(){const i=$('chatInput'),m=i.value.trim();if(!m)return;i.value='';await sendAI(m);}
+
+async function sendAI(userMsg){
+  const ca=$('chatArea'),sb=$('sendBtn');
+  if(hist.length===0)ca.innerHTML='';
+  ca.innerHTML+=`<div class="msg msg-user"><div class="msg-lbl">ТИ</div><div class="bubble">${esc(userMsg)}</div></div>`;
+  const tid='t'+Date.now();
+  ca.innerHTML+=`<div class="msg msg-ai" id="${tid}"><div class="msg-lbl">AI КОУЧ</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>`;
+  ca.scrollTop=ca.scrollHeight;
+  sb.disabled=true;
+  hist.push({role:'user',content:userMsg});
+
+  try{
+    const msgs=hist.map((m,i)=>i===0&&m.role==='user'
+      ?{role:'user',content:buildCtx()+'\n\n---\n\nВъпрос: '+m.content}
+      :m
+    );
+
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':LR('apikey'),
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-allow-browser':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:1024,
+        system:SYS,
+        messages:msgs
+      })
+    });
+
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+
+    const reply=data.content?.[0]?.text||'Грешка.';
+    hist.push({role:'assistant',content:reply});
+    $(tid).remove();
+    const fmt=esc(reply).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+    ca.innerHTML+=`<div class="msg msg-ai"><div class="msg-lbl">AI КОУЧ</div><div class="bubble">${fmt}</div></div>`;
+  }catch(e){
+    $(tid).remove();
+    ca.innerHTML+=`<div class="msg msg-ai"><div class="bubble" style="color:var(--red)">⚠️ ${esc(e.message||'Грешка. Провери API ключа.')}</div></div>`;
+  }
+  sb.disabled=false;
+  ca.scrollTop=ca.scrollHeight;
+}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+
+// LEADS
+function toggleLF(){const f=$('leadForm');f.style.display=f.style.display==='none'?'block':'none';}
+function addLead(){
+  const n=$('lName').value.trim(),p=$('lPhone').value.trim();
+  if(!n||!p){alert('Попълни Ime и Telefon');return;}
+  leads.unshift({id:Date.now(),name:n,phone:p,src:$('lSrc').value,status:$('lSt').value,note:$('lNote').value.trim(),date:today()});
+  S('leads',leads);['lName','lPhone','lNote'].forEach(id=>$(id).value='');
+  $('leadForm').style.display='none';renderLeads();
+}
+function setSt(id,s){leads=leads.map(l=>l.id===id?{...l,status:s}:l);S('leads',leads);renderLeads();}
+function delL(id){if(!confirm('Изтрий?'))return;leads=leads.filter(l=>l.id!==id);S('leads',leads);renderLeads();}
+function renderLeads(){
+  $('leadsCount').textContent=leads.filter(l=>l.status!=='ОТКАЗАН').length+' активни';
+  const list=$('leadsList');
+  if(!leads.length){list.innerHTML='<div style="text-align:center;padding:50px;color:var(--dim);font-size:17px">Добави първия лийд!</div>';return;}
+  list.innerHTML=leads.map(l=>{
+    const sc=SC[l.status]||'#666';
+    const btns=STATS.filter(s=>s!==l.status).map(s=>`<button class="sbtn" style="border:1.5px solid ${SC[s]||'#666'}55;color:${SC[s]||'#666'}" onclick="setSt(${l.id},'${s}')">→${s}</button>`).join('');
+    return `<div class="lead-card" style="border-left-color:${sc}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div style="flex:1"><div class="lead-name">${esc(l.name)}</div><div class="lead-meta">${esc(l.phone)} · ${l.src} · ${l.date}</div>${l.note?`<div class="lead-note">${esc(l.note)}</div>`:''}</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+          <span class="badge" style="background:${sc}22;color:${sc};border:1px solid ${sc}44">${l.status}</span>
+          <button onclick="delL(${l.id})" style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:26px;line-height:1;padding:0">×</button>
+        </div>
+      </div>
+      <div class="status-btns" style="margin-top:10px">${btns}</div>
+    </div>`;
+  }).join('');
+}
+
+// HABITS
+function renderHabits(){
+  const days=last7(),t=today();
+  $('hHead').innerHTML='<tr><th class="hn">НАВИК</th>'+days.map(d=>`<th style="color:${d===t?'var(--accent)':'var(--dim)'};font-weight:${d===t?700:400}">${DN[new Date(d+'T12:00:00').getDay()]}</th>`).join('')+'</tr>';
+  $('hBody').innerHTML=HABITS.map(h=>{
+    const cells=days.map(d=>{const done=H.done[h.id+':'+d];return `<td><div class="hcheck" style="border-color:${done?'var(--green)':'var(--border)'};background:${done?'#2ecc7122':'#ffffff08'}" onclick="togH('${h.id}','${d}')">${done?'✓':''}</div></td>`;}).join('');
+    return `<tr><td class="hn">${h.label}</td>${cells}</tr>`;
+  }).join('');
+  const done=HABITS.filter(h=>H.done[h.id+':'+t]).length,pct=Math.round(done/HABITS.length*100);
+  const b=$('hScore');
+  b.textContent=`Днес: ${done}/${HABITS.length} навика — ${pct}%`;
+  b.style.color=pct>=80?'var(--green)':pct>=50?'var(--accent)':'var(--red)';
+  b.style.background=pct>=80?'#2ecc7111':pct>=50?'#f0a83011':'#e74c3c11';
+  b.style.borderColor=pct>=80?'#2ecc7133':pct>=50?'#f0a83033':'#e74c3c33';
+}
+function togH(id,d){H.done[id+':'+d]=!H.done[id+':'+d];S('habits',H);renderHabits();}
+
+// WEEK
+function initWeek(){
+  $('weekLabel').textContent=new Date().toLocaleDateString('bg-BG',{month:'long',year:'numeric'});
+  $('wLead').value=W.lead||'';$('wHold').value=W.hold||'';
+  $('wq1').value=W.q1||'';$('wq2').value=W.q2||'';$('wq3').value=W.q3||'';
+  $('wRev').textContent=fmtE(W.rev);
+}
+function saveWeek(){
+  W.lead=$('wLead').value;W.hold=$('wHold').value;
+  W.q1=$('wq1').value;W.q2=$('wq2').value;W.q3=$('wq3').value;
+  S(wk(),W);
+}
+function addWR(a){W.rev=(W.rev||0)+a;S(wk(),W);$('wRev').textContent=fmtE(W.rev);}
+
+// ── TRANSPORT ──
+let orders = L('orders', []);
+let expenses = L('expenses', []);
+let tFilter = 'all';
+let tTabActive = 'dash';
+
+const ORDER_STATUS = ['ПЛАНИРАНА','В ИЗПЪЛНЕНИЕ','ЗАВЪРШЕНА','ОТМЕНЕНА'];
+const OS_COLOR = {'ПЛАНИРАНА':'#5ba4f5','В ИЗПЪЛНЕНИЕ':'#f0a830','ЗАВЪРШЕНА':'#2ecc71','ОТМЕНЕНА':'#5a5a80'};
+
+function showOrderForm() {
+  const f = $('orderForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  $('oDate').value = today();
+}
+
+function addOrder() {
+  const client = $('oClient').value.trim();
+  const route = $('oRoute').value.trim();
+  const price = parseFloat($('oPrice').value) || 0;
+  if (!client || !route) { alert('Попълни Клиент и Маршрут'); return; }
+  orders.unshift({
+    id: Date.now(),
+    client, route, price,
+    phone: $('oPhone').value.trim(),
+    date: $('oDate').value,
+    time: $('oTime').value,
+    payType: $('oPay').value,
+    note: $('oNote').value.trim(),
+    status: 'ПЛАНИРАНА',
+    paid: 0,
+    created: today()
+  });
+  S('orders', orders);
+  ['oClient','oPhone','oRoute','oPrice','oNote'].forEach(id => $(id).value = '');
+  $('orderForm').style.display = 'none';
+  renderTransport();
+}
+
+function setOrderStatus(id, st) {
+  orders = orders.map(o => o.id === id ? {...o, status: st} : o);
+  S('orders', orders);
+  renderTransport();
+}
+
+function markPaid(id) {
+  const amt = parseFloat(prompt('Сума на плащането (€):'));
+  if (isNaN(amt) || amt <= 0) return;
+  orders = orders.map(o => {
+    if (o.id !== id) return o;
+    const newPaid = (o.paid || 0) + amt;
+    return {...o, paid: newPaid};
+  });
+  // log payment
+  expenses.unshift({id: Date.now(), type: '💶 Плащане получено', amt: -amt, note: orders.find(o=>o.id===id)?.client||'', date: today(), isPayment: true});
+  S('orders', orders);
+  S('expenses', expenses);
+  renderTransport();
+}
+
+function deleteOrder(id) {
+  if (!confirm('Изтрий заявката?')) return;
+  orders = orders.filter(o => o.id !== id);
+  S('orders', orders);
+  renderTransport();
+}
+
+function addExpense() {
+  const amt = parseFloat($('expAmt').value);
+  if (!amt || amt <= 0) { alert('Въведи сума'); return; }
+  expenses.unshift({
+    id: Date.now(),
+    type: $('expType').value,
+    amt,
+    note: $('expNote').value.trim(),
+    date: today()
+  });
+  S('expenses', expenses);
+  $('expAmt').value = '';
+  $('expNote').value = '';
+  renderTransport();
+}
+
+function filterOrders(f) {
+  tFilter = f;
+  document.querySelectorAll('[id^="of-"]').forEach(b => b.classList.remove('active'));
+  $('of-' + (f === 'all' ? 'all' : f === 'ПЛАНИРАНА' ? 'plan' : f === 'В ИЗПЪЛНЕНИЕ' ? 'active' : 'done')).classList.add('active');
+  renderOrdersList();
+}
+
+function tTab(t) {
+  tTabActive = t;
+  document.querySelectorAll('.t-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-pill[id^="tp-"]').forEach(b => b.classList.remove('active'));
+  $('ts-' + t).classList.add('active');
+  $('tp-' + t).classList.add('active');
+}
+
+function renderTransport() {
+  const now = today();
+  const thisMonth = now.slice(0, 7);
+  const active = orders.filter(o => o.status !== 'ЗАВЪРШЕНА' && o.status !== 'ОТМЕНЕНА');
+  const todayOrders = orders.filter(o => o.date === now);
+  const totalOwed = orders.filter(o => o.status !== 'ОТМЕНЕНА').reduce((s, o) => s + Math.max(0, (o.price||0) - (o.paid||0)), 0);
+  const totalCollected = orders.reduce((s, o) => s + (o.paid||0), 0);
+  const monthRevenue = orders.filter(o => (o.date||'').startsWith(thisMonth) && o.status !== 'ОТМЕНЕНА').reduce((s, o) => s + (o.price||0), 0);
+  const monthExp = expenses.filter(e => !e.isPayment && (e.date||'').startsWith(thisMonth)).reduce((s, e) => s + (e.amt||0), 0);
+
+  // Stats
+  $('ts-active').textContent = active.length;
+  $('ts-today').textContent = todayOrders.length;
+  $('ts-owed').textContent = Math.round(totalOwed) + '€';
+  $('ts-collected').textContent = Math.round(totalCollected) + '€';
+  $('ts-month').textContent = Math.round(monthRevenue) + '€';
+  $('exp-month').textContent = Math.round(monthExp) + '€';
+  $('exp-profit').textContent = Math.round(monthRevenue - monthExp) + '€';
+  $('tSub').textContent = active.length + ' активни · ' + Math.round(totalOwed) + '€ дължимо';
+
+  // Upcoming
+  const upcoming = orders
+    .filter(o => o.status === 'ПЛАНИРАНА' && o.date >= now)
+    .sort((a, b) => (a.date + a.time) > (b.date + b.time) ? 1 : -1)
+    .slice(0, 5);
+  $('upcomingOrders').innerHTML = upcoming.length
+    ? upcoming.map(o => orderMini(o)).join('')
+    : '<div style="color:var(--dim);font-size:14px;padding:10px">Няма предстоящи заявки</div>';
+
+  // Owed
+  const owedOrders = orders.filter(o => o.status !== 'ОТМЕНЕНА' && (o.paid||0) < (o.price||0));
+  $('owedList').innerHTML = owedOrders.length
+    ? owedOrders.map(o => {
+        const rem = (o.price||0) - (o.paid||0);
+        return `<div class="order-card" style="border-left-color:var(--red)">
+          <div class="order-top">
+            <div>
+              <div class="order-client">${esc(o.client)}</div>
+              <div class="order-route">📍 ${esc(o.route)} · ${o.date}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="order-price" style="color:var(--red)">${Math.round(rem)}€</div>
+              <div style="font-size:12px;color:var(--dim)">от ${o.price}€</div>
+            </div>
+          </div>
+          <button class="oa-btn" style="border-color:var(--green);color:var(--green)" onclick="markPaid(${o.id})">💶 Запиши плащане</button>
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--green);font-size:14px;padding:10px">✓ Всичко е платено!</div>';
+
+  renderOrdersList();
+  renderPayments();
+  renderExpenses();
+}
+
+function orderMini(o) {
+  const sc = OS_COLOR[o.status] || '#666';
+  const rem = (o.price||0) - (o.paid||0);
+  return `<div class="order-card" style="border-left-color:${sc}">
+    <div class="order-top">
+      <div style="flex:1">
+        <div class="order-client">${esc(o.client)}</div>
+        <div class="order-route">📍 ${esc(o.route)}</div>
+        <div class="order-meta">
+          <span>📅 ${o.date} ${o.time||''}</span>
+          ${o.phone ? `<span>📞 ${esc(o.phone)}</span>` : ''}
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="order-price">${o.price||0}€</div>
+        ${rem > 0 ? `<div style="font-size:12px;color:var(--red);font-weight:700">${Math.round(rem)}€ дължи</div>` : '<div style="font-size:12px;color:var(--green)">✓ Платено</div>'}
+        <span class="badge" style="background:${sc}22;color:${sc};border:1px solid ${sc}44;margin-top:4px">${o.status}</span>
+      </div>
+    </div>
+    ${o.note ? `<div style="font-size:13px;color:var(--dim);margin-top:4px">📝 ${esc(o.note)}</div>` : ''}
+    <div class="order-actions">
+      ${ORDER_STATUS.filter(s => s !== o.status).map(s =>
+        `<button class="oa-btn" style="border-color:${OS_COLOR[s]}55;color:${OS_COLOR[s]}" onclick="setOrderStatus(${o.id},'${s}')">→ ${s}</button>`
+      ).join('')}
+      ${rem > 0 ? `<button class="oa-btn" style="border-color:var(--green);color:var(--green)" onclick="markPaid(${o.id})">💶 Плащане</button>` : ''}
+      <button class="oa-btn" onclick="deleteOrder(${o.id})" style="color:var(--red);border-color:var(--red)33">🗑</button>
+    </div>
+  </div>`;
+}
+
+function renderOrdersList() {
+  const filtered = tFilter === 'all' ? orders : orders.filter(o => o.status === tFilter);
+  $('ordersList').innerHTML = filtered.length
+    ? filtered.map(o => orderMini(o)).join('')
+    : '<div style="color:var(--dim);font-size:15px;text-align:center;padding:30px">Няма заявки</div>';
+}
+
+function renderPayments() {
+  // Group by client
+  const clients = {};
+  orders.filter(o => o.status !== 'ОТМЕНЕНА').forEach(o => {
+    if (!clients[o.client]) clients[o.client] = {phone: o.phone, owed: 0, paid: 0, orders: 0};
+    clients[o.client].owed += (o.price||0);
+    clients[o.client].paid += (o.paid||0);
+    clients[o.client].orders++;
+  });
+  const sorted = Object.entries(clients).sort((a,b) => (b[1].owed - b[1].paid) - (a[1].owed - a[1].paid));
+  $('clientsPayments').innerHTML = sorted.length
+    ? sorted.map(([name, c]) => {
+        const rem = c.owed - c.paid;
+        const pct = c.owed > 0 ? Math.round(c.paid / c.owed * 100) : 100;
+        return `<div class="client-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="client-name">${esc(name)}</div><div style="font-size:13px;color:var(--dim)">${c.orders} заявки · ${c.phone||''}</div></div>
+            <div style="text-align:right">
+              ${rem > 0 ? `<div class="amt-owed">${Math.round(rem)}€</div><div class="amt-lbl">ДЪЛЖИ</div>` : `<div class="amt-paid">✓ Платено</div>`}
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:5px">
+              <span>Платено: ${c.paid}€</span><span>Общо: ${c.owed}€</span>
+            </div>
+            <div class="pb"><div class="pbf" style="background:${rem>0?'var(--green)':'var(--green)'};width:${pct}%"></div></div>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--dim);font-size:14px;padding:10px">Няма данни</div>';
+
+  // Payment history (payments received)
+  const hist = orders
+    .filter(o => (o.paid||0) > 0)
+    .map(o => ({client: o.client, amt: o.paid, date: o.date, route: o.route}))
+    .sort((a,b) => b.date > a.date ? 1 : -1)
+    .slice(0, 15);
+  $('payHistory').innerHTML = hist.length
+    ? `<div class="card">${hist.map(p => `<div class="exp-row"><div><div style="font-weight:700">${esc(p.client)}</div><div class="exp-type">${esc(p.route)} · ${p.date}</div></div><div class="exp-amount" style="color:var(--green)">+${p.amt}€</div></div>`).join('')}</div>`
+    : '<div style="color:var(--dim);font-size:14px;padding:10px">Няма история</div>';
+}
+
+function renderExpenses() {
+  const exp = expenses.filter(e => !e.isPayment).slice(0, 20);
+  $('expensesList').innerHTML = exp.length
+    ? exp.map(e => `<div class="exp-row"><div><div style="font-weight:700">${e.type}</div><div class="exp-type">${e.note||''} · ${e.date}</div></div><div class="exp-amount">-${e.amt}€</div></div>`).join('')
+    : '<div style="color:var(--dim);font-size:14px;text-align:center;padding:20px">Няма разходи</div>';
+}
+
+initDay();initWeek();renderHabits();renderTransport();
+</script>
+</body>
+</html>
